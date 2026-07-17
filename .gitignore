@@ -1,0 +1,17 @@
+# Node.js dependencies (for future React/Vite)
+node_modules/
+
+# Environment variables (API keys, secrets)
+.env
+
+# Build output (future React/Vite)
+dist/
+
+# VS Code workspace settings
+.vscode/
+
+# macOS system files
+.DS_Store
+
+# Windows thumbnail cache
+Thumbs.db
