@@ -7,10 +7,30 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
+
+# Build & framework outputs
 dist
 dist-ssr
+.output
+.vinxi
+.tanstack/**
+.nitro
+.vercel
+.wrangler/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
 *.local
+
+# Supabase local
+.supabase/
+supabase/.branches
+supabase/.temp
 
 # Editor directories and files
 .vscode/*
