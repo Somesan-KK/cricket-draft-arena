@@ -1,4 +1,4 @@
--- Phase 1A: Private User Profiles & Auth Trigger
+-- Phase 1A: Private User Profiles & Auth Trigger (Hardened)
 -- Target: willow-pavilion-dev
 
 create table if not exists public.profiles (
@@ -9,23 +9,29 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint profiles_username_format check (username ~ '^[a-zA-Z0-9_]{3,24}$'),
-  constraint profiles_display_name_length check (char_length(trim(display_name)) between 1 and 50)
+  constraint profiles_display_name_length check (char_length(trim(display_name)) between 1 and 50),
+  constraint profiles_avatar_url_protocol check (avatar_url is null or avatar_url ~* '^https?://')
 );
 
 -- Enforce case-insensitive uniqueness on username
 create unique index if not exists profiles_username_lower_uidx
   on public.profiles (lower(username));
 
--- Maintain updated_at automatically
+-- Maintain updated_at and protect immutable columns on update
 create or replace function public.set_profile_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
-  new.updated_at = now();
+  new.id = old.id;
+  new.created_at = old.created_at;
+  new.updated_at = pg_catalog.now();
   return new;
 end;
 $$;
+
+revoke all on function public.set_profile_updated_at() from public, anon, authenticated;
 
 drop trigger if exists trg_profiles_updated_at on public.profiles;
 create trigger trg_profiles_updated_at
@@ -39,21 +45,24 @@ create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
+  supplied_username text;
   raw_username text;
   cleaned_base text;
   suffix text;
   candidate_username text;
   candidate_display_name text;
+  raw_avatar text;
   candidate_avatar text;
 begin
   suffix := substr(replace(new.id::text, '-', ''), 1, 6);
+  supplied_username := nullif(lower(trim(coalesce(new.raw_user_meta_data ->> 'username', ''))), '');
 
   raw_username := coalesce(
-    new.raw_user_meta_data ->> 'username',
-    split_part(coalesce(new.email, ''), '@', 1),
+    supplied_username,
+    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
     'player'
   );
 
@@ -64,8 +73,9 @@ begin
     cleaned_base := 'player';
   end if;
 
-  -- Try exact cleaned username if explicitly supplied and valid; otherwise append collision-safe suffix
-  if (new.raw_user_meta_data ->> 'username') is not null
+  -- Only honor exact supplied username if it already matched valid format before sanitization
+  if supplied_username is not null
+     and cleaned_base = supplied_username
      and char_length(cleaned_base) between 3 and 24
      and not exists (
        select 1 from public.profiles p where lower(p.username) = lower(cleaned_base)
@@ -88,11 +98,16 @@ begin
   );
   candidate_display_name := left(candidate_display_name, 50);
 
-  candidate_avatar := nullif(trim(coalesce(
+  raw_avatar := nullif(trim(coalesce(
     new.raw_user_meta_data ->> 'avatar_url',
     new.raw_user_meta_data ->> 'picture',
     ''
   )), '');
+  if raw_avatar is not null and raw_avatar ~* '^https?://' then
+    candidate_avatar := left(raw_avatar, 500);
+  else
+    candidate_avatar := null;
+  end if;
 
   insert into public.profiles (id, username, display_name, avatar_url)
   values (new.id, candidate_username, candidate_display_name, candidate_avatar)
@@ -101,7 +116,7 @@ begin
   return new;
 exception
   when others then
-    -- Fallback attempt with guaranteed-unique id-derived username
+    -- Fallback 1: deterministic id-derived username
     begin
       insert into public.profiles (id, username, display_name, avatar_url)
       values (
@@ -113,11 +128,26 @@ exception
       on conflict (id) do nothing;
     exception
       when others then
-        raise warning 'handle_new_user failed for user %: %', new.id, sqlerrm;
+        -- Fallback 2: clock-salted unique username so auth signup never fails
+        begin
+          insert into public.profiles (id, username, display_name, avatar_url)
+          values (
+            new.id,
+            'u_' || substr(md5(new.id::text || pg_catalog.clock_timestamp()::text), 1, 16),
+            'Pavilion Player',
+            null
+          )
+          on conflict (id) do nothing;
+        exception
+          when others then
+            raise warning 'handle_new_user failed for user % (sqlstate %)', new.id, sqlstate;
+        end;
     end;
     return new;
 end;
 $$;
+
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -125,8 +155,12 @@ create trigger on_auth_user_created
   for each row
   execute function public.handle_new_user();
 
--- Row Level Security: Private by default
+-- Row Level Security & Column-Level Privileges: Private by default
 alter table public.profiles enable row level security;
+
+revoke all on public.profiles from public, anon, authenticated;
+grant select on public.profiles to authenticated;
+grant update (username, display_name, avatar_url) on public.profiles to authenticated;
 
 drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own"

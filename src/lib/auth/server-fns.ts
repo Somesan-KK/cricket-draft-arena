@@ -73,8 +73,16 @@ export const signOutFn = createServerFn({ method: "POST" }).handler(async () => 
 });
 
 export const updateProfileFn = createServerFn({ method: "POST" })
-  .validator((data: unknown) => profileUpdateSchema.parse(data))
+  .validator((data: unknown) => data)
   .handler(async ({ data }): Promise<{ ok: true; profile: UserProfile } | { ok: false; error: string }> => {
+    const parsed = profileUpdateSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "Please check your profile fields and try again.",
+      };
+    }
+
     const supabase = getSupabaseServerClient();
     if (!supabase) {
       return { ok: false, error: "Supabase is not configured in this environment." };
@@ -89,13 +97,14 @@ export const updateProfileFn = createServerFn({ method: "POST" })
       return { ok: false, error: "You must be signed in to update your profile." };
     }
 
-    const avatarValue = data.avatar_url && data.avatar_url.length > 0 ? data.avatar_url : null;
+    const valid = parsed.data;
+    const avatarValue = valid.avatar_url && valid.avatar_url.length > 0 ? valid.avatar_url : null;
 
     const { data: updated, error: updateError } = await supabase
       .from("profiles")
       .update({
-        username: data.username,
-        display_name: data.display_name,
+        username: valid.username,
+        display_name: valid.display_name,
         avatar_url: avatarValue,
       })
       .eq("id", user.id)

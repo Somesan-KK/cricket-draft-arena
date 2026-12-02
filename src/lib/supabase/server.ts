@@ -2,13 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCookies, getRequestProtocol, setCookie } from "@tanstack/react-start/server";
 
-function getServerSupabaseEnv(): { url: string; anonKey: string } | null {
+function getServerSupabaseEnv(): { url: string; publishableKey: string } | null {
   const url = process.env["VITE_SUPABASE_URL"] || import.meta.env["VITE_SUPABASE_URL"];
-  const anonKey =
-    process.env["VITE_SUPABASE_ANON_KEY"] || import.meta.env["VITE_SUPABASE_ANON_KEY"];
+  const publishableKey =
+    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 
-  if (!url || !anonKey) return null;
-  return { url, anonKey };
+  if (!url || !publishableKey) return null;
+  return { url, publishableKey };
 }
 
 export function getSupabaseServerClient(): SupabaseClient | null {
@@ -22,7 +23,7 @@ export function getSupabaseServerClient(): SupabaseClient | null {
     isHttps = false;
   }
 
-  return createServerClient(env.url, env.anonKey, {
+  return createServerClient(env.url, env.publishableKey, {
     cookies: {
       getAll() {
         const record = getCookies();

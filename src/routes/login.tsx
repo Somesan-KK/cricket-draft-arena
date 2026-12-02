@@ -15,12 +15,17 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
+const CALLBACK_ERROR_MESSAGES: Record<string, string> = {
+  oauth_cancelled: "Google sign-in was cancelled. You can try again or continue as a guest.",
+  missing_code: "Authentication verification code was missing or expired. Please try again.",
+  exchange_failed: "Unable to verify your authentication link. Please sign in again.",
+  verification_failed: "Email verification or recovery link is invalid or has expired.",
+  not_configured: "Authentication is not configured in this environment yet.",
+};
+
 function formatCallbackError(code?: string): string | null {
   if (!code) return null;
-  if (code === "oauth_cancelled") {
-    return "Google sign-in was cancelled. You can try again or continue as a guest.";
-  }
-  return code;
+  return CALLBACK_ERROR_MESSAGES[code] ?? "Unable to complete sign-in. Please try again.";
 }
 
 function LoginPage() {

@@ -3,16 +3,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 let browserClient: SupabaseClient | null = null;
 
-export function getSupabasePublicEnv(): { url: string; anonKey: string } | null {
+export function getSupabasePublicEnv(): { url: string; publishableKey: string } | null {
   const url =
     import.meta.env["VITE_SUPABASE_URL"] ||
     (typeof process !== "undefined" ? process.env["VITE_SUPABASE_URL"] : undefined);
-  const anonKey =
-    import.meta.env["VITE_SUPABASE_ANON_KEY"] ||
-    (typeof process !== "undefined" ? process.env["VITE_SUPABASE_ANON_KEY"] : undefined);
+  const publishableKey =
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+    (typeof process !== "undefined" ? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] : undefined);
 
-  if (!url || !anonKey) return null;
-  return { url, anonKey };
+  if (!url || !publishableKey) return null;
+  return { url, publishableKey };
 }
 
 export function isSupabaseConfigured(): boolean {
@@ -26,6 +26,6 @@ export function getSupabaseBrowserClient(): SupabaseClient | null {
   const env = getSupabasePublicEnv();
   if (!env) return null;
 
-  browserClient = createBrowserClient(env.url, env.anonKey);
+  browserClient = createBrowserClient(env.url, env.publishableKey);
   return browserClient;
 }
