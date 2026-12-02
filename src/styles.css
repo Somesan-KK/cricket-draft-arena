@@ -1,0 +1,874 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is([data-theme="dark"] *, .dark *));
+
+/*
+ * The Willow Pavilion Design Tokens
+ * Single source of truth for both Light ("Pavilion Day") and Dark ("Floodlit Night") themes.
+ */
+
+@theme inline {
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* Semantic Theme Colors */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-block-1: var(--block-1);
+  --color-block-2: var(--block-2);
+  --color-on-block: var(--on-block);
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-live: var(--accent-live);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-moss: var(--moss);
+
+  /* Legacy & Bridge Tokens */
+  --color-wp-bg: var(--bg);
+  --color-wp-surface: var(--surface);
+  --color-wp-surface-secondary: var(--surface-raised);
+  --color-wp-surface-elevated: var(--surface-raised);
+  --color-wp-primary: var(--block-1);
+  --color-wp-primary-hover: var(--block-2);
+  --color-wp-accent: var(--moss);
+  --color-wp-accent-alt: var(--surface);
+  --color-wp-text: var(--text);
+  --color-wp-text-muted: var(--text-muted);
+  --color-wp-border: var(--border);
+  --color-wp-gold: var(--accent-gold);
+  --color-wp-gold-light: var(--accent-gold);
+  --color-wp-leather: var(--accent-live);
+  --color-wp-destructive: var(--accent-live);
+
+  /* Landing Page Scene Palette (Preserved) */
+  --color-sky: var(--sky);
+  --color-cream: var(--cream);
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-sage: var(--sage);
+
+  /* Typography */
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-hero: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Fraunces", Georgia, Cambria, serif;
+}
+
+:root {
+  /* Landing page persistent palette */
+  --sky: oklch(0.928 0.011 174.5);
+  --cream: #F2ECDC;
+  --forest: #0F4A36;
+  --forest-deep: #0A3526;
+  --sage: #BFCFBC;
+
+  /* LIGHT MODE "Pavilion Day" */
+  --canvas: #BFCFBC;
+  --panel: #DCE5D3;
+  --card: #F2ECDC;
+  --moss: #5E8068;
+  --forest-1: #0F4A36;
+  --forest-2: #0A3526;
+  --on-forest: #E8F1EA;
+  --ink: #0C2A1F;
+  --ink-muted: #3F5A4B;
+  --border: #A5B8A3;
+  --gold: #B98A2E;
+  --leather: #B8452D;
+
+  /* Semantic mapping for Light Mode */
+  --bg: var(--canvas);
+  --surface: var(--panel);
+  --surface-raised: var(--card);
+  --block-1: var(--forest-1);
+  --block-2: var(--forest-2);
+  --on-block: var(--on-forest);
+  --accent-gold: var(--gold);
+  --accent-live: var(--leather);
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --border-color: var(--border);
+  --primary: var(--forest-1);
+  --on-primary: #F2F7F3;
+
+  /* Shadows with subtle green-tinted depth */
+  --shadow-flat: 0 1px 3px 0 rgba(12, 42, 31, 0.07);
+  --shadow-raised: 0 8px 24px -6px rgba(12, 42, 31, 0.12), 0 2px 6px -2px rgba(12, 42, 31, 0.08);
+  --shadow-overlay: 0 20px 48px -12px rgba(12, 42, 31, 0.22);
+  --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+
+  --gradient-sky: linear-gradient(180deg, #E4ECE4 0%, #EDF1EC 46%, #F7F9F5 100%);
+  --gradient-ground: linear-gradient(180deg, #E2ECE5 0%, #D7E4DC 100%);
+  --gradient-card: linear-gradient(165deg, #184232 0%, #0F3325 100%);
+  --gradient-panel: linear-gradient(160deg, rgba(15, 74, 54, 0.95) 0%, rgba(11, 51, 37, 0.95) 100%);
+  --shadow-pill: 0 12px 26px -10px rgba(15, 74, 54, 0.4);
+  --shadow-pill-hover: 0 20px 36px -12px rgba(15, 74, 54, 0.5);
+  --shadow-card: 0 12px 24px -10px rgba(13, 43, 32, 0.25);
+  --shadow-card-hover: 0 22px 34px -12px rgba(13, 43, 32, 0.35);
+  --shadow-panel: 0 26px 60px -24px rgba(13, 43, 32, 0.4);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--canvas);
+  --surface: var(--panel);
+  --surface-raised: var(--card);
+  --block-1: var(--forest-1);
+  --block-2: var(--forest-2);
+  --on-block: var(--on-forest);
+  --accent-gold: var(--gold);
+  --accent-live: var(--leather);
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --border-color: var(--border);
+  --primary: var(--forest-1);
+  --on-primary: #F2F7F3;
+  --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* DARK MODE "Floodlit Night" */
+  --canvas: #161A19;
+  --panel: #212826;
+  --card: #2C3532;
+  --forest-1: #0F4A36;
+  --forest-2: #0A3526;
+  --on-forest: #E8F1EA;
+  --ivory: #EAE6D6;
+  --on-ivory: #0C2A1F;
+  --ink: #ECEEE9;
+  --ink-muted: #A3ADA7;
+  --border: #3A4541;
+  --brass: #D9AE4B;
+  --ember: #E4795A;
+  --moss: #3A664F;
+
+  /* Semantic mapping for Dark Mode: identical deep forest to light mode */
+  --bg: var(--canvas);
+  --surface: var(--panel);
+  --surface-raised: var(--card);
+  --block-1: #0F4A36;
+  --block-2: #0A3526;
+  --on-block: #E8F1EA;
+  --accent-gold: var(--brass);
+  --accent-live: var(--ember);
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --border-color: var(--border);
+  --primary: var(--ivory);
+  --on-primary: var(--on-ivory);
+
+  /* Shadows with deep nocturnal depth */
+  --shadow-flat: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 8px 24px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  --shadow-overlay: 0 20px 48px -12px rgba(0, 0, 0, 0.7);
+  --inner-highlight: inset 0 1px 0 0 rgba(234, 230, 214, 0.08);
+
+  --gradient-sky: linear-gradient(180deg, #0A110E 0%, #161A19 50%, #212826 100%);
+  --gradient-ground: linear-gradient(180deg, #161A19 0%, #212826 100%);
+  --gradient-card: linear-gradient(165deg, #212826 0%, #161A19 100%);
+  --gradient-panel: linear-gradient(160deg, rgba(33, 40, 38, 0.98) 0%, rgba(22, 26, 25, 0.98) 100%);
+  --shadow-pill: 0 12px 26px -10px rgba(0, 0, 0, 0.65);
+  --shadow-pill-hover: 0 20px 36px -12px rgba(0, 0, 0, 0.8);
+  --shadow-card: 0 12px 24px -10px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 22px 34px -12px rgba(0, 0, 0, 0.75);
+  --shadow-panel: 0 26px 60px -24px rgba(0, 0, 0, 0.8);
+}
+
+/* Dark mode green block separation rule */
+[data-theme="dark"] .panel-block,
+.dark .panel-block {
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Fluid full-width layout container with clamped horizontal padding */
+.fluid-page-container {
+  width: 100%;
+  max-width: 1760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(24px, 3vw, 56px);
+  padding-right: clamp(24px, 3vw, 56px);
+}
+
+/* Landing page fixed original appearance — isolated from dark mode */
+.landing-fixed-root,
+.landing-fixed-root * {
+  color-scheme: light;
+  --gradient-sky: linear-gradient(180deg, #E4ECE4 0%, #EDF1EC 46%, #F7F9F5 100%) !important;
+  --gradient-ground: linear-gradient(180deg, #E2ECE5 0%, #D7E4DC 100%) !important;
+  --gradient-card: linear-gradient(165deg, #184232 0%, #0F3325 100%) !important;
+  --gradient-panel: linear-gradient(160deg, rgba(15, 74, 54, 0.95) 0%, rgba(11, 51, 37, 0.95) 100%) !important;
+  --shadow-pill: 0 12px 26px -10px rgba(15, 74, 54, 0.4) !important;
+  --shadow-pill-hover: 0 20px 36px -12px rgba(15, 74, 54, 0.5) !important;
+  --shadow-card: 0 12px 24px -10px rgba(13, 43, 32, 0.25) !important;
+  --shadow-card-hover: 0 22px 34px -12px rgba(13, 43, 32, 0.35) !important;
+  --shadow-panel: 0 26px 60px -24px rgba(13, 43, 32, 0.4) !important;
+  --forest: #0F4A36 !important;
+  --forest-deep: #0A3526 !important;
+  --cream: #F2ECDC !important;
+  --sky: oklch(0.928 0.011 174.5) !important;
+}
+
+/* Single-screen layout system with responsive fallback */
+.single-screen-root {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 64px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+@media (max-height: 540px), (max-width: 1023px) {
+  .single-screen-root {
+    height: auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+
+  button,
+  a {
+    font-family: var(--font-display);
+  }
+
+  /* Custom subtle scrollbar (no default browser styling) */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+  }
+
+  /* Accessible high-contrast focus rings */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle 3% SVG noise grain overlay */
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =============================================
+   STRATEGIC BOARD — SAGE PAVILION (LIGHT, FROZEN) & FLOODLIT OBSIDIAN/EMERALD (DARK)
+   ============================================= */
+
+.strategic-board-surface {
+  background-color: #E4EDE2;
+  border: 1px solid rgba(16, 61, 45, 0.12);
+  box-shadow: inset 0 2px 6px rgba(16, 61, 45, 0.05);
+}
+
+/* Dark mode: Outer Strategic Board Panel (#111A16) */
+[data-theme="dark"] .strategic-board-panel,
+.dark .strategic-board-panel {
+  background: #111A16 !important;
+  border-color: #344A3B !important;
+  box-shadow:
+    0 14px 32px -10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Dark mode: Inner Strategic Board Surface (#141F19) */
+[data-theme="dark"] .strategic-board-surface,
+.dark .strategic-board-surface {
+  background: #141F19 !important;
+  border: 1px solid rgba(52, 74, 59, 0.7) !important;
+  box-shadow:
+    inset 0 2px 12px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025) !important;
+}
+
+/* Open Slot: Refined recessed sage (light — frozen) / #0D1511 (dark) */
+.board-slot-open {
+  border: 1px dashed rgba(16, 61, 45, 0.22);
+  background-color: #DAE6D7;
+  box-shadow:
+    inset 2px 2px 6px rgba(16, 61, 45, 0.08),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.45);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.board-slot-open:hover {
+  border-color: rgba(184, 139, 50, 0.65);
+  background-color: #DFEBDC;
+  box-shadow:
+    inset 2px 2px 6px rgba(16, 61, 45, 0.1),
+    0 0 0 2px rgba(184, 139, 50, 0.18);
+}
+
+/* Dark mode open slots: #0D1511 deep recessed charcoal-green */
+[data-theme="dark"] .board-slot-open,
+.dark .board-slot-open {
+  border: 1px dashed rgba(52, 74, 59, 0.8) !important;
+  background-color: #0D1511 !important;
+  box-shadow:
+    inset 2px 2px 10px rgba(0, 0, 0, 0.55),
+    inset -1px -1px 4px rgba(255, 255, 255, 0.015) !important;
+}
+
+[data-theme="dark"] .board-slot-open:hover,
+.dark .board-slot-open:hover {
+  border-color: rgba(185, 145, 67, 0.7) !important;
+  background-color: #111B16 !important;
+  box-shadow:
+    inset 2px 2px 10px rgba(0, 0, 0, 0.48),
+    0 0 0 2px rgba(185, 145, 67, 0.18) !important;
+}
+
+/* Draft Station Card: Premium Editorial Collectible Showcase */
+.draft-station-card {
+  border: 1px solid rgba(15, 74, 54, 0.14);
+  background: linear-gradient(180deg, #FAF8F2 0%, #EEF4EF 100%);
+  color: #0C3524;
+  box-shadow:
+    0 10px 24px -8px rgba(12, 42, 31, 0.14),
+    0 2px 6px -1px rgba(12, 42, 31, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.draft-station-card:hover {
+  border-color: rgba(185, 138, 46, 0.55);
+  box-shadow:
+    0 14px 28px -8px rgba(12, 42, 31, 0.18),
+    0 0 0 1px rgba(185, 138, 46, 0.2);
+}
+
+[data-theme="dark"] .draft-station-card,
+.dark .draft-station-card {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: linear-gradient(180deg, #133023 0%, #0D2219 100%) !important;
+  color: #F4F7F4 !important;
+  box-shadow:
+    0 12px 28px -8px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .draft-station-card:hover,
+.dark .draft-station-card:hover {
+  border-color: rgba(217, 174, 75, 0.5) !important;
+  box-shadow:
+    0 16px 32px -8px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(217, 174, 75, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Occupied Slot: Pavilion Heritage Collectible Card */
+.board-slot-occupied {
+  border: 1px solid rgba(184, 139, 50, 0.36);
+  background: linear-gradient(135deg, #E3EDE1 0%, #D5E4D5 100%);
+  color: #103D2D;
+  box-shadow:
+    0 6px 14px -5px rgba(16, 61, 45, 0.14),
+    0 2px 4px -1px rgba(16, 61, 45, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  animation: slotSnapIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .board-slot-occupied,
+.dark .board-slot-occupied {
+  border: 1px solid #344A3B !important;
+  background: linear-gradient(145deg, #20372A 0%, #192B22 100%) !important;
+  color: #F3F1E8 !important;
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.board-slot-occupied:hover {
+  transform: translateY(-1px);
+  border-color: rgba(184, 139, 50, 0.6);
+  box-shadow:
+    0 10px 18px -5px rgba(16, 61, 45, 0.18),
+    0 2px 6px -1px rgba(16, 61, 45, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+[data-theme="dark"] .board-slot-occupied:hover,
+.dark .board-slot-occupied:hover {
+  border-color: rgba(185, 145, 67, 0.55) !important;
+  box-shadow:
+    0 12px 24px -6px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+@keyframes slotSnapIn {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Metallic Brass Suitability Gauge / Badge */
+.metallic-fit-badge {
+  background: linear-gradient(135deg, rgba(217, 174, 75, 0.32) 0%, rgba(185, 138, 46, 0.2) 50%, rgba(138, 97, 24, 0.32) 100%);
+  border: 1px solid rgba(217, 174, 75, 0.65);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #F8D886;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* =============================================
+   NEUMORPHIC SOFT UI — Match Setup Page
+   Shadows-only depth. No hard borders.
+   Backgrounds match parent canvas.
+   ============================================= */
+
+/* Setup Card: Default raised state (outset) */
+.setup-card-raised {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.65),
+    4px 4px 10px rgba(12, 42, 31, 0.1);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.setup-card-raised:hover {
+  box-shadow:
+    -5px -5px 12px rgba(255, 255, 255, 0.7),
+    5px 5px 12px rgba(12, 42, 31, 0.13);
+}
+
+[data-theme="dark"] .setup-card-raised,
+.dark .setup-card-raised {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.04),
+    4px 4px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .setup-card-raised:hover,
+.dark .setup-card-raised:hover {
+  box-shadow:
+    -5px -5px 12px rgba(255, 255, 255, 0.05),
+    5px 5px 12px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Setup Card: Selected/Active state (inset groove) */
+.setup-card-pressed {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    inset 3px 3px 7px rgba(12, 42, 31, 0.12),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.55);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] .setup-card-pressed,
+.dark .setup-card-pressed {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.5),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Role toggle card: Default (raised outset) */
+.role-toggle-raised {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    -3px -3px 8px rgba(255, 255, 255, 0.6),
+    3px 3px 8px rgba(12, 42, 31, 0.09);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.role-toggle-raised:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.65),
+    4px 4px 10px rgba(12, 42, 31, 0.12);
+}
+
+[data-theme="dark"] .role-toggle-raised,
+.dark .role-toggle-raised {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    -3px -3px 8px rgba(255, 255, 255, 0.03),
+    3px 3px 8px rgba(0, 0, 0, 0.45) !important;
+}
+
+[data-theme="dark"] .role-toggle-raised:hover,
+.dark .role-toggle-raised:hover {
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.04),
+    4px 4px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Role toggle card: Selected (inset groove + primary ring glow) */
+.role-toggle-pressed {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    inset 3px 3px 7px rgba(12, 42, 31, 0.14),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.5),
+    0 0 0 2px rgba(15, 74, 54, 0.25);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] .role-toggle-pressed,
+.dark .role-toggle-pressed {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.5),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.04),
+    0 0 0 2px rgba(217, 174, 75, 0.25) !important;
+}
+
+/* Slot bar: Extruded physical bar */
+.slot-bar {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    -3px -3px 7px rgba(255, 255, 255, 0.55),
+    3px 3px 7px rgba(12, 42, 31, 0.09);
+  transition: all 180ms ease;
+}
+
+.slot-bar:hover {
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.6),
+    4px 4px 10px rgba(12, 42, 31, 0.12);
+}
+
+[data-theme="dark"] .slot-bar,
+.dark .slot-bar {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    -3px -3px 7px rgba(255, 255, 255, 0.03),
+    3px 3px 7px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .slot-bar:hover,
+.dark .slot-bar:hover {
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.04),
+    4px 4px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Gold CTA Pill: 3D raised button with inner highlight */
+.gold-cta-pill {
+  border: none;
+  background: linear-gradient(175deg, #D9AE4B 0%, #B98A2E 100%);
+  color: var(--ink, #0C2A1F);
+  box-shadow:
+    0 6px 20px -4px rgba(185, 138, 46, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+  transition: all 180ms ease;
+}
+
+.gold-cta-pill:hover {
+  box-shadow:
+    0 10px 28px -4px rgba(185, 138, 46, 0.55),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+.gold-cta-pill:active {
+  transform: translateY(0);
+  box-shadow:
+    0 3px 12px -4px rgba(185, 138, 46, 0.35),
+    inset 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.gold-cta-pill:disabled {
+  opacity: 0.4;
+  transform: none;
+  box-shadow:
+    0 4px 12px -4px rgba(185, 138, 46, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] .gold-cta-pill,
+.dark .gold-cta-pill {
+  background: linear-gradient(175deg, #E0B84F 0%, #C9952F 100%) !important;
+  box-shadow:
+    0 6px 24px -4px rgba(217, 174, 75, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.25),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Neumorphic band container (for tactical role groups) */
+.neu-band {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    inset 2px 2px 5px rgba(12, 42, 31, 0.07),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.45);
+}
+
+[data-theme="dark"] .neu-band,
+.dark .neu-band {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.35),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.025) !important;
+}
+
+/* Manager entry row for dugout */
+.dugout-row {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    -3px -3px 7px rgba(255, 255, 255, 0.55),
+    3px 3px 7px rgba(12, 42, 31, 0.09);
+  transition: all 180ms ease;
+}
+
+.dugout-row:hover {
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.6),
+    4px 4px 10px rgba(12, 42, 31, 0.12);
+}
+
+[data-theme="dark"] .dugout-row,
+.dark .dugout-row {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    -3px -3px 7px rgba(255, 255, 255, 0.03),
+    3px 3px 7px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .dugout-row:hover,
+.dark .dugout-row:hover {
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.04),
+    4px 4px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Neumorphic modal overlay */
+.neu-modal {
+  border: none;
+  background-color: var(--surface-raised);
+  box-shadow:
+    0 24px 60px -12px rgba(12, 42, 31, 0.35),
+    -8px -8px 20px rgba(255, 255, 255, 0.5),
+    8px 8px 20px rgba(12, 42, 31, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+[data-theme="dark"] .neu-modal,
+.dark .neu-modal {
+  border: none !important;
+  background-color: var(--surface-raised) !important;
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.7),
+    -6px -6px 16px rgba(255, 255, 255, 0.04),
+    6px 6px 16px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Turn order chip */
+.turn-order-chip {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    inset 2px 2px 5px rgba(12, 42, 31, 0.08),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="dark"] .turn-order-chip,
+.dark .turn-order-chip {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    inset 2px 2px 5px rgba(0, 0, 0, 0.35),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.025) !important;
+}
+
+/* Summary inset strip */
+.summary-inset {
+  border: none;
+  background-color: var(--surface);
+  box-shadow:
+    inset 2px 2px 5px rgba(12, 42, 31, 0.08),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="dark"] .summary-inset,
+.dark .summary-inset {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow:
+    inset 2px 2px 5px rgba(0, 0, 0, 0.35),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.025) !important;
+}
+
+/* =============================================
+   DRAFT COMPLETE & RESULTS TRANSITIONS
+   GPU-composited opacity + transform only
+   ============================================= */
+
+@keyframes draftOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes draftCompleteCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes resultsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.draft-complete-overlay {
+  animation: draftOverlayIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.draft-complete-card {
+  animation: draftCompleteCardIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.results-page-enter {
+  animation: draftOverlayIn 240ms ease-out both;
+}
+
+.results-stagger-1 {
+  animation: resultsFadeUp 340ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
+}
+
+.results-stagger-2 {
+  animation: resultsFadeUp 340ms cubic-bezier(0.16, 1, 0.3, 1) 55ms both;
+}
+
+.results-stagger-3 {
+  animation: resultsFadeUp 340ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
+.results-stagger-4 {
+  animation: resultsFadeUp 340ms cubic-bezier(0.16, 1, 0.3, 1) 165ms both;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draft-complete-overlay,
+  .draft-complete-card,
+  .results-page-enter,
+  .results-stagger-1,
+  .results-stagger-2,
+  .results-stagger-3,
+  .results-stagger-4 {
+    animation: none !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+
