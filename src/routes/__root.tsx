@@ -14,6 +14,9 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DraftProvider } from "../engine/draft-xi/store";
 import { ThemeProvider } from "../components/theme-provider";
+import { AuthProvider } from "../components/auth/auth-provider";
+import { getAuthStateFn } from "../lib/auth/server-fns";
+import type { AuthState } from "../lib/auth/types";
 
 function NotFoundComponent() {
   return (
@@ -112,6 +115,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
     }),
 
+    loader: async (): Promise<AuthState> => {
+      try {
+        return await getAuthStateFn();
+      } catch {
+        return { configured: false, user: null, profile: null };
+      }
+    },
     shellComponent: RootShell,
     component: RootComponent,
     notFoundComponent: NotFoundComponent,
@@ -135,14 +145,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const initialAuth = Route.useLoaderData() ?? {
+    configured: false,
+    user: null,
+    profile: null,
+  };
 
   return (
     <ThemeProvider defaultTheme="system">
       <QueryClientProvider client={queryClient}>
-        <DraftProvider>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </DraftProvider>
+        <AuthProvider initialAuth={initialAuth}>
+          <DraftProvider>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </DraftProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

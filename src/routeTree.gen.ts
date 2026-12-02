@@ -10,7 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HubRouteImport } from './routes/hub'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as DraftXiGameRouteImport } from './routes/draft-xi/game'
 import { Route as DraftXiResultsRouteImport } from './routes/draft-xi/results'
 import { Route as DraftXiSetupRouteImport } from './routes/draft-xi/setup'
@@ -20,9 +26,39 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HubRoute = HubRouteImport.update({
   id: '/hub',
   path: '/hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DraftXiGameRoute = DraftXiGameRouteImport.update({
@@ -43,14 +79,26 @@ const DraftXiSetupRoute = DraftXiSetupRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/hub': typeof HubRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/draft-xi/game': typeof DraftXiGameRoute
   '/draft-xi/results': typeof DraftXiResultsRoute
   '/draft-xi/setup': typeof DraftXiSetupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/hub': typeof HubRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/draft-xi/game': typeof DraftXiGameRoute
   '/draft-xi/results': typeof DraftXiResultsRoute
   '/draft-xi/setup': typeof DraftXiSetupRoute
@@ -58,7 +106,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/hub': typeof HubRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/draft-xi/game': typeof DraftXiGameRoute
   '/draft-xi/results': typeof DraftXiResultsRoute
   '/draft-xi/setup': typeof DraftXiSetupRoute
@@ -66,13 +120,40 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/hub' | '/draft-xi/game' | '/draft-xi/results' | '/draft-xi/setup'
+    | '/'
+    | '/forgot-password'
+    | '/hub'
+    | '/login'
+    | '/profile'
+    | '/reset-password'
+    | '/signup'
+    | '/auth/callback'
+    | '/draft-xi/game'
+    | '/draft-xi/results'
+    | '/draft-xi/setup'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hub' | '/draft-xi/game' | '/draft-xi/results' | '/draft-xi/setup'
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/hub'
+    | '/login'
+    | '/profile'
+    | '/reset-password'
+    | '/signup'
+    | '/auth/callback'
+    | '/draft-xi/game'
+    | '/draft-xi/results'
+    | '/draft-xi/setup'
   id:
     | '__root__'
     | '/'
+    | '/forgot-password'
     | '/hub'
+    | '/login'
+    | '/profile'
+    | '/reset-password'
+    | '/signup'
+    | '/auth/callback'
     | '/draft-xi/game'
     | '/draft-xi/results'
     | '/draft-xi/setup'
@@ -80,7 +161,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HubRoute: typeof HubRoute
+  LoginRoute: typeof LoginRoute
+  ProfileRoute: typeof ProfileRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SignupRoute: typeof SignupRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   DraftXiGameRoute: typeof DraftXiGameRoute
   DraftXiResultsRoute: typeof DraftXiResultsRoute
   DraftXiSetupRoute: typeof DraftXiSetupRoute
@@ -95,11 +182,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hub': {
       id: '/hub'
       path: '/hub'
       fullPath: '/hub'
       preLoaderRoute: typeof HubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/draft-xi/game': {
@@ -128,7 +257,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HubRoute: HubRoute,
+  LoginRoute: LoginRoute,
+  ProfileRoute: ProfileRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SignupRoute: SignupRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   DraftXiGameRoute: DraftXiGameRoute,
   DraftXiResultsRoute: DraftXiResultsRoute,
   DraftXiSetupRoute: DraftXiSetupRoute,

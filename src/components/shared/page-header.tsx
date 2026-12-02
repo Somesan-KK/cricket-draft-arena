@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { scene } from "@/lib/scene-assets";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AccountMenu } from "@/components/auth/account-menu";
 
 export interface PageHeaderProps {
   backTo?: string;
@@ -13,6 +14,7 @@ export interface PageHeaderProps {
   badge?: string;
   centerContent?: React.ReactNode;
   rightContent?: React.ReactNode;
+  hideAccountMenu?: boolean;
 }
 
 export function PageHeader({
@@ -24,6 +26,7 @@ export function PageHeader({
   badge,
   centerContent,
   rightContent,
+  hideAccountMenu = false,
 }: PageHeaderProps) {
   return (
     <header className="sticky top-0 z-50 flex h-16 w-full shrink-0 items-center justify-between border-b border-border bg-bg/85 backdrop-blur-md transition-colors duration-200">
@@ -94,9 +97,10 @@ export function PageHeader({
           )}
         </div>
 
-        {/* Right: Custom Controls + Theme Toggle */}
+        {/* Right: Custom Controls + Account Menu + Theme Toggle */}
         <div className="flex w-1/4 sm:w-1/3 items-center justify-end gap-2.5 sm:gap-3.5">
           {rightContent}
+          {!hideAccountMenu && <AccountMenu variant="header" />}
           <ThemeToggle />
         </div>
 

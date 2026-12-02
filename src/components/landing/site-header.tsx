@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { scene } from "@/lib/scene-assets";
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
+import { AccountMenu } from "@/components/auth/account-menu";
 
 const links = ["About", "Gameplay", "Leaderboard", "FAQ", "Our Story"];
 
@@ -34,6 +35,7 @@ export function SiteHeader() {
               {link}
             </a>
           ))}
+          <AccountMenu variant="landing" />
           <Link
             to="/hub"
             className="rounded-full bg-forest-deep px-7 py-3 text-xs font-bold uppercase tracking-[0.16em] text-cream shadow-[var(--shadow-pill)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-forest hover:shadow-[var(--shadow-pill-hover)]"
@@ -79,6 +81,9 @@ export function SiteHeader() {
           >
             Play Now
           </Link>
+          <div className="pt-1 flex justify-center" onClick={() => setOpen(false)}>
+            <AccountMenu variant="landing" />
+          </div>
         </nav>
       </div>
     </header>
