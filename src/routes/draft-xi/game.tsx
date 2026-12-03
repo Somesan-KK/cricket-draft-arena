@@ -234,6 +234,7 @@ function DraftXIGame() {
         title="Match Arena"
         subtitle="Strategic Tactical Draft"
         badge={`Round ${round} of ${maxRounds}`}
+        hideAccountMenu
         centerContent={
           <div className="flex items-center gap-2 sm:gap-2.5">
             {isTournament && (
