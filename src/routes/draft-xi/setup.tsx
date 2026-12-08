@@ -47,6 +47,7 @@ import {
 import { PageHeader } from "@/components/shared/page-header";
 import { ScenicBackdrop } from "@/components/shared/scenic-backdrop";
 import { Panel } from "@/components/shared/panel";
+import { useAuth } from "@/components/auth/auth-provider";
 
 export const Route = createFileRoute("/draft-xi/setup")({
   component: DraftXISetup,
@@ -136,6 +137,7 @@ const ATTRIBUTE_LABELS: Record<string, string> = {
 export function DraftXISetup() {
   const navigate = useNavigate();
   const { startMatch } = useDraft();
+  const { user } = useAuth();
 
   // Load saved config for Rematch if available
   const [mode, setMode] = useState<"quick" | "tournament">(() => {
@@ -168,6 +170,21 @@ export function DraftXISetup() {
     return saved?.selectedRoleIds ?? DEFAULT_ROLE_IDS;
   });
 
+  const [hostSeatIndex, setHostSeatIndex] = useState<number>(() => {
+    const saved = getLastSavedMatchConfig();
+    const count = saved?.managers?.length ?? MIN_PARTICIPANTS;
+    const savedSeat = saved?.hostSeatIndex;
+    if (
+      typeof savedSeat === "number" &&
+      Number.isInteger(savedSeat) &&
+      savedSeat >= 0 &&
+      savedSeat < count
+    ) {
+      return savedSeat;
+    }
+    return 0;
+  });
+
   const [openCrestPickerIndex, setOpenCrestPickerIndex] = useState<number | null>(null);
   const [isStarting, setIsStarting] = useState(false);
 
@@ -198,6 +215,10 @@ export function DraftXISetup() {
       }
       return next;
     });
+
+    if (hostSeatIndex >= newCount) {
+      setHostSeatIndex(0);
+    }
   };
 
   const handleNameChange = (index: number, newName: string) => {
@@ -265,7 +286,10 @@ export function DraftXISetup() {
   const validRoles = selectedRoleIds.length >= MIN_ROLES && selectedRoleIds.length <= MAX_ROLES;
   const totalPicks = managerCount * selectedRoleIds.length;
   const poolSufficient = totalPicks <= PLAYERS.length;
-  const canStart = validRoles && poolSufficient;
+  const validHostSeat =
+    !user ||
+    (Number.isInteger(hostSeatIndex) && hostSeatIndex >= 0 && hostSeatIndex < managerCount);
+  const canStart = validRoles && poolSufficient && validHostSeat;
 
   const handleStart = () => {
     if (!canStart || isStarting) return;
@@ -278,6 +302,8 @@ export function DraftXISetup() {
         crestId: m.crestId,
       })),
       selectedRoleIds,
+      hostUserId: user?.id ?? null,
+      hostSeatIndex: user ? hostSeatIndex : null,
     };
     startMatch(config);
     navigate({ to: "/draft-xi/game" });
@@ -297,12 +323,12 @@ export function DraftXISetup() {
         title="Match Setup"
         subtitle="Tactical Match Configuration"
         badge="Draft Room"
+        hideGlobalNav
       />
 
       {/* Main Fluid 3-Column Body */}
       <main className="fluid-page-container flex flex-1 flex-col py-3 sm:py-4">
         <div className="grid flex-1 grid-cols-12 gap-4 lg:gap-5 items-stretch">
-
           {/* ========================================================
               LEFT COLUMN: FORMAT, MANAGERS, PRESETS (~28% width)
              ======================================================== */}
@@ -322,9 +348,7 @@ export function DraftXISetup() {
                   type="button"
                   onClick={() => setMode("quick")}
                   className={`relative flex flex-col justify-between rounded-xl p-2.5 sm:p-3 text-left cursor-pointer ${
-                    mode === "quick"
-                      ? "setup-card-pressed"
-                      : "setup-card-raised"
+                    mode === "quick" ? "setup-card-pressed" : "setup-card-raised"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 mb-1">
@@ -358,9 +382,7 @@ export function DraftXISetup() {
                   type="button"
                   onClick={() => setMode("tournament")}
                   className={`relative flex flex-col justify-between rounded-xl p-2.5 sm:p-3 text-left cursor-pointer ${
-                    mode === "tournament"
-                      ? "setup-card-pressed"
-                      : "setup-card-raised"
+                    mode === "tournament" ? "setup-card-pressed" : "setup-card-raised"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 mb-1">
@@ -423,9 +445,7 @@ export function DraftXISetup() {
               }
             >
               <div
-                className={`grid gap-2 pr-1 ${
-                  managerCount > 4 ? "grid-cols-2" : "grid-cols-1"
-                }`}
+                className={`grid gap-2 pr-1 ${managerCount > 4 ? "grid-cols-2" : "grid-cols-1"}`}
               >
                 {managers.map((m, idx) => {
                   const crest = getCrestById(m.crestId);
@@ -441,30 +461,55 @@ export function DraftXISetup() {
                       {/* Franchise Emblem Button / Selector Trigger */}
                       <button
                         type="button"
-                        onClick={() =>
-                          setOpenCrestPickerIndex(idx)
-                        }
+                        onClick={() => setOpenCrestPickerIndex(idx)}
                         className="relative group cursor-pointer focus:outline-none shrink-0"
                         title={`Select Franchise Identity (Currently: ${crest.name})`}
                         aria-label={`Select franchise identity for ${m.name || defaultLabel}`}
                       >
                         <ManagerCrest crestId={m.crestId} size="md" />
-                        <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-surface-raised text-[9px] text-text-muted group-hover:text-text" style={{ boxShadow: '-1px -1px 3px rgba(255,255,255,0.5), 1px 1px 3px rgba(12,42,31,0.08)' }}>
+                        <span
+                          className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-surface-raised text-[9px] text-text-muted group-hover:text-text"
+                          style={{
+                            boxShadow:
+                              "-1px -1px 3px rgba(255,255,255,0.5), 1px 1px 3px rgba(12,42,31,0.08)",
+                          }}
+                        >
                           ▼
                         </span>
                       </button>
 
                       {/* Participant Name Input with Dynamic Placeholder */}
                       <div className="flex-1 min-w-0">
-                        <input
-                          type="text"
-                          value={m.name}
-                          onChange={(e) => handleNameChange(idx, e.target.value)}
-                          placeholder={defaultLabel}
-                          maxLength={22}
-                          className="w-full bg-transparent text-xs font-bold text-text placeholder:text-text-muted/60 focus:outline-none leading-tight"
-                          aria-label={`Name for participant ${idx + 1}`}
-                        />
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={m.name}
+                            onChange={(e) => handleNameChange(idx, e.target.value)}
+                            placeholder={defaultLabel}
+                            maxLength={22}
+                            className="w-full bg-transparent text-xs font-bold text-text placeholder:text-text-muted/60 focus:outline-none leading-tight"
+                            aria-label={`Name for participant ${idx + 1}`}
+                          />
+                          {user && idx === hostSeatIndex && (
+                            <span
+                              className="inline-flex items-center rounded-full border border-primary/35 bg-primary/15 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-primary shrink-0"
+                              title="Your signed-in Willow Pavilion account seat"
+                            >
+                              YOU
+                            </span>
+                          )}
+                          {user && idx !== hostSeatIndex && (
+                            <button
+                              type="button"
+                              onClick={() => setHostSeatIndex(idx)}
+                              className="inline-flex items-center rounded-full border border-border/80 bg-surface px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-text-muted hover:border-primary/40 hover:text-primary cursor-pointer transition-colors shrink-0"
+                              title="Assign your account to this seat"
+                              aria-label={`Assign your account to seat ${idx + 1}`}
+                            >
+                              Set You
+                            </button>
+                          )}
+                        </div>
                         <div className="text-[10px] font-semibold text-text-muted truncate mt-0.5">
                           {crest.name}
                         </div>
@@ -507,16 +552,12 @@ export function DraftXISetup() {
                       type="button"
                       onClick={() => applyPreset(p.roleIds)}
                       className={`group relative flex flex-col justify-between rounded-xl p-2 sm:p-2.5 text-left cursor-pointer ${
-                        isActive
-                          ? "setup-card-pressed"
-                          : "setup-card-raised"
+                        isActive ? "setup-card-pressed" : "setup-card-raised"
                       }`}
                       title={`Roles: ${p.roleIds.map((id) => ROLE_MAP.get(id)?.label).join(", ")}`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-display text-xs font-bold text-text">
-                          {p.label}
-                        </span>
+                        <span className="font-display text-xs font-bold text-text">{p.label}</span>
                         {isActive && (
                           <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-accent-gold text-ink text-[10px] font-black">
                             ✓
@@ -525,10 +566,7 @@ export function DraftXISetup() {
                       </div>
                       <div className="my-1 flex gap-1">
                         {p.roleIds.slice(0, 6).map((rId) => (
-                          <span
-                            key={rId}
-                            className="h-1.5 w-1.5 rounded-full bg-accent-gold/70"
-                          />
+                          <span key={rId} className="h-1.5 w-1.5 rounded-full bg-accent-gold/70" />
                         ))}
                         {p.roleIds.length > 6 && (
                           <span className="text-[10px] text-text-muted leading-none">
@@ -576,13 +614,14 @@ export function DraftXISetup() {
               {!validRoles && (
                 <div className="mb-2 flex items-center gap-2 rounded-lg bg-accent-live/15 px-3 py-1.5 text-xs text-accent-live">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                  <span>Choose between {MIN_ROLES} and {MAX_ROLES} tactical roles to start the draft.</span>
+                  <span>
+                    Choose between {MIN_ROLES} and {MAX_ROLES} tactical roles to start the draft.
+                  </span>
                 </div>
               )}
 
               {/* 3 Distinct Tactical Bands Grouped with subtle background containers */}
               <div className="flex-1 flex flex-col justify-between gap-2.5 min-h-0">
-
                 {/* Band 1: Batting Roles */}
                 <div className="flex-1 flex flex-col min-h-0 rounded-2xl p-2 sm:p-2.5 neu-band">
                   <div className="flex items-center justify-between mb-1.5 px-0.5">
@@ -590,7 +629,8 @@ export function DraftXISetup() {
                       Batting Units
                     </span>
                     <span className="text-[10px] font-bold text-text-muted">
-                      {selectedRoleIds.filter((id) => BATTING_ROLES.includes(id)).length}/{BATTING_ROLES.length} Selected
+                      {selectedRoleIds.filter((id) => BATTING_ROLES.includes(id)).length}/
+                      {BATTING_ROLES.length} Selected
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 min-h-0">
@@ -605,7 +645,8 @@ export function DraftXISetup() {
                       Bowling Attack
                     </span>
                     <span className="text-[10px] font-bold text-text-muted">
-                      {selectedRoleIds.filter((id) => BOWLING_ROLES.includes(id)).length}/{BOWLING_ROLES.length} Selected
+                      {selectedRoleIds.filter((id) => BOWLING_ROLES.includes(id)).length}/
+                      {BOWLING_ROLES.length} Selected
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 flex-1 min-h-0">
@@ -620,14 +661,14 @@ export function DraftXISetup() {
                       Specialists & Captaincy
                     </span>
                     <span className="text-[10px] font-bold text-text-muted">
-                      {selectedRoleIds.filter((id) => LEADERSHIP_ROLES.includes(id)).length}/{LEADERSHIP_ROLES.length} Selected
+                      {selectedRoleIds.filter((id) => LEADERSHIP_ROLES.includes(id)).length}/
+                      {LEADERSHIP_ROLES.length} Selected
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 min-h-0">
                     {LEADERSHIP_ROLES.map((roleId) => renderRoleCard(roleId))}
                   </div>
                 </div>
-
               </div>
             </Panel>
           </section>
@@ -698,7 +739,9 @@ export function DraftXISetup() {
                             title="Drag to reorder"
                             aria-label="Reorder handle"
                           >
-                            <span className="font-mono text-xs tracking-[-2px] font-black leading-none">⋮⋮</span>
+                            <span className="font-mono text-xs tracking-[-2px] font-black leading-none">
+                              ⋮⋮
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -744,8 +787,14 @@ export function DraftXISetup() {
 
                 {/* Match Summary */}
                 <div className="flex items-center justify-between text-xs text-text-muted rounded-xl p-2 summary-inset">
-                  <span>Total Picks: <strong className="text-accent-gold font-bold">{totalPicks}</strong></span>
-                  <span>Rounds: <strong className="text-text font-bold">{selectedRoleIds.length}</strong></span>
+                  <span>
+                    Total Picks:{" "}
+                    <strong className="text-accent-gold font-bold">{totalPicks}</strong>
+                  </span>
+                  <span>
+                    Rounds:{" "}
+                    <strong className="text-text font-bold">{selectedRoleIds.length}</strong>
+                  </span>
                 </div>
 
                 {/* Primary Gold CTA */}
@@ -767,7 +816,6 @@ export function DraftXISetup() {
               </div>
             </Panel>
           </section>
-
         </div>
       </main>
 
@@ -819,7 +867,7 @@ export function DraftXISetup() {
                 {MANAGER_CRESTS.map((c) => {
                   const isSelected = c.id === activeManager.crestId;
                   const takenBy = managers.find(
-                    (other, oIdx) => oIdx !== openCrestPickerIndex && other.crestId === c.id
+                    (other, oIdx) => oIdx !== openCrestPickerIndex && other.crestId === c.id,
                   );
 
                   return (
@@ -828,7 +876,11 @@ export function DraftXISetup() {
                       nation={c}
                       isSelected={isSelected}
                       isTaken={Boolean(takenBy)}
-                      takenByName={takenBy ? (takenBy.name || `Player ${managers.indexOf(takenBy) + 1}`) : undefined}
+                      takenByName={
+                        takenBy
+                          ? takenBy.name || `Player ${managers.indexOf(takenBy) + 1}`
+                          : undefined
+                      }
                       onClick={() => handleCrestSelect(openCrestPickerIndex, c.id)}
                     />
                   );
@@ -867,9 +919,7 @@ export function DraftXISetup() {
         type="button"
         onClick={() => toggleRole(roleId)}
         className={`group relative flex flex-col justify-between overflow-hidden rounded-xl p-2.5 text-left cursor-pointer h-full ${
-          isSelected
-            ? "role-toggle-pressed"
-            : "role-toggle-raised"
+          isSelected ? "role-toggle-pressed" : "role-toggle-raised"
         }`}
       >
         {/* Large Faded Watermark Icon */}
@@ -877,19 +927,13 @@ export function DraftXISetup() {
 
         {/* Top: Icon + Numbered badge or +Add */}
         <div className="flex items-center justify-between w-full">
-          <Icon
-            className={`h-4 w-4 ${
-              isSelected ? "text-primary" : "text-text-muted"
-            }`}
-          />
+          <Icon className={`h-4 w-4 ${isSelected ? "text-primary" : "text-text-muted"}`} />
           {isSelected ? (
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-on-primary font-display text-xs font-black shadow-xs">
               {orderIndex + 1}
             </span>
           ) : (
-            <span className="text-xs font-bold text-text-muted group-hover:text-text">
-              + Add
-            </span>
+            <span className="text-xs font-bold text-text-muted group-hover:text-text">+ Add</span>
           )}
         </div>
 
@@ -909,9 +953,7 @@ export function DraftXISetup() {
         <div className="space-y-1 z-10 w-full mt-auto">
           {weights.slice(0, 2).map(([attr, weight]) => (
             <div key={attr} className="flex items-center justify-between text-xs gap-1">
-              <span className="text-text-muted font-medium">
-                {ATTRIBUTE_LABELS[attr] || attr}
-              </span>
+              <span className="text-text-muted font-medium">{ATTRIBUTE_LABELS[attr] || attr}</span>
               <div className="h-1.5 w-12 rounded-full bg-border/60 overflow-hidden">
                 <div
                   className="h-full bg-primary/70 rounded-full"

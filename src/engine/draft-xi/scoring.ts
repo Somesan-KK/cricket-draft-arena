@@ -1,6 +1,10 @@
 import type { Player, RoleDefinition, RoleContribution, ParticipantScore, Participant, MatchResult } from "./types";
 import { ROLE_MAP } from "./roles";
 
+/** Canonical scoring algorithm version for Draft XI match persistence. */
+export const SCORING_VERSION = "draft_xi_v1" as const;
+export type ScoringVersion = typeof SCORING_VERSION;
+
 /**
  * Compute the role suitability score for a player placed in a given role.
  * Formula sourced from draft-xi-reference/script.js (read-only):
@@ -97,6 +101,7 @@ export function computeMatchResults(
   return {
     scores,
     winner: scores[0] as ParticipantScore,
+    scoringVersion: SCORING_VERSION,
   };
 }
 

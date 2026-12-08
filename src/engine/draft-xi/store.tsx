@@ -3,29 +3,59 @@
  * No external state library required.
  */
 import React, { createContext, useContext, useReducer, useCallback } from "react";
-import type { DraftState, SetupConfig, MatchResult, Participant } from "./types";
+import type { DraftState, SetupConfig, MatchResult, Participant, TournamentState } from "./types";
 import { getShuffledDeck } from "./players";
 import { ROLE_MAP } from "./roles";
-import { computeMatchResults, computeTournamentResults } from "./scoring";
+import { computeMatchResults, computeTournamentResults, SCORING_VERSION } from "./scoring";
+
+/**
+ * Generate a browser- and Node-compatible RFC-4122 v4 UUID for idempotent submissions.
+ */
+export function generateSubmissionUuid(): string {
+  const cryptoApi = globalThis.crypto;
+  if (cryptoApi && typeof cryptoApi.randomUUID === "function") {
+    return cryptoApi.randomUUID();
+  }
+  if (cryptoApi && typeof cryptoApi.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+    bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+    bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  throw new Error("Secure crypto.randomUUID() is unavailable in this environment.");
+}
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-type Action =
-  | { type: "START_MATCH"; config: SetupConfig }
+export type Action =
+  | {
+      type: "START_MATCH";
+      config: SetupConfig;
+      clientSubmissionId: string;
+      tournamentSubmissionId?: string | null | undefined;
+    }
   | { type: "PLACE_PLAYER"; roleId: string }
   | { type: "COMPUTE_RESULTS" }
-  | { type: "NEXT_MATCH_IN_TOURNAMENT" }
+  | { type: "NEXT_MATCH_IN_TOURNAMENT"; clientSubmissionId: string }
   | { type: "RESET" };
 
-interface StoreState {
+export interface StoreState {
   config: SetupConfig | null;
   draft: DraftState | null;
   error: string | null;
 }
 
+export const initialStoreState: StoreState = {
+  config: null,
+  draft: null,
+  error: null,
+};
+
 // ── Reducer ──────────────────────────────────────────────────────────────────
 
-function reducer(state: StoreState, action: Action): StoreState {
+export function draftReducer(state: StoreState, action: Action): StoreState {
   switch (action.type) {
     case "START_MATCH": {
       const { selectedRoleIds, mode } = action.config;
@@ -62,11 +92,27 @@ function reducer(state: StoreState, action: Action): StoreState {
         };
       }
 
-      // Persist config to sessionStorage for Rematch resilience
+      // Resolve host attribution (authenticated matches must occupy exactly one seat)
+      const hostUserId = action.config.hostUserId?.trim() || null;
+      let hostSeatIndex: number | null = null;
+      if (hostUserId !== null) {
+        const requestedSeat = action.config.hostSeatIndex ?? 0;
+        if (!Number.isInteger(requestedSeat) || requestedSeat < 0 || requestedSeat >= managers.length) {
+          return {
+            ...state,
+            error: "Authenticated match requires exactly one valid host seat.",
+          };
+        }
+        hostSeatIndex = requestedSeat;
+      }
+
+      // Persist minimal config to sessionStorage for Rematch resilience (no submission UUIDs or user IDs)
       try {
         sessionStorage.setItem("wp_last_match_config", JSON.stringify({
-          ...action.config,
+          mode,
           managers,
+          selectedRoleIds,
+          ...(hostSeatIndex !== null ? { hostSeatIndex } : {}),
         }));
       } catch {
         // Ignore storage errors in restricted contexts
@@ -75,25 +121,57 @@ function reducer(state: StoreState, action: Action): StoreState {
       const emptyBoard = Object.fromEntries(selectedRoleIds.map((id) => [id, null]));
       const deckCopy = [...deck];
 
-      const participants: Participant[] = managers.map((m, idx) => ({
-        id: m.id,
-        name: m.name,
-        crestId: m.crestId,
-        colorIndex: idx,
-        board: { ...emptyBoard },
-        currentPick: deckCopy.pop()!,
-        placedThisRound: false,
-      }));
+      const participants: Participant[] = managers.map((m, idx) => {
+        const isHostSeat = hostUserId !== null && idx === hostSeatIndex;
+        return {
+          id: m.id,
+          seatIndex: idx,
+          name: m.name,
+          crestId: m.crestId,
+          colorIndex: idx,
+          userId: isHostSeat ? hostUserId : null,
+          participantKind: isHostSeat ? "registered_host" : "local_guest",
+          board: { ...emptyBoard },
+          currentPick: deckCopy.pop()!,
+          placedThisRound: false,
+        };
+      });
+
+      const clientSubmissionId = action.clientSubmissionId?.trim();
+      if (!clientSubmissionId) {
+        return {
+          ...state,
+          error: "Match submission ID is required.",
+        };
+      }
 
       const isTournament = mode === "tournament";
-      const tournamentState = isTournament ? {
-        currentMatchIndex: 0,
-        results: [],
-        isComplete: false,
-        cumulativeScores: []
-      } : null;
+      const tournamentSubmissionId = isTournament ? action.tournamentSubmissionId?.trim() || null : null;
+      if (isTournament && !tournamentSubmissionId) {
+        return {
+          ...state,
+          error: "Tournament submission ID is required.",
+        };
+      }
+
+      const tournamentState: TournamentState | null = isTournament
+        ? {
+            currentMatchIndex: 0,
+            results: [],
+            isComplete: false,
+            cumulativeScores: [],
+            tournamentSubmissionId: tournamentSubmissionId!,
+            scoringVersion: SCORING_VERSION,
+            hostUserId,
+            hostSeatIndex,
+          }
+        : null;
 
       const draft: DraftState = {
+        clientSubmissionId,
+        scoringVersion: SCORING_VERSION,
+        hostUserId,
+        hostSeatIndex,
         roleIds: selectedRoleIds,
         round: 1,
         maxRounds,
@@ -221,23 +299,35 @@ function reducer(state: StoreState, action: Action): StoreState {
       const { draft, config } = state;
       if (!draft || !config || !draft.tournamentState || draft.tournamentState.isComplete) return state;
 
+      const clientSubmissionId = action.clientSubmissionId?.trim();
+      if (!clientSubmissionId) {
+        return { ...state, error: "Next match submission ID is required." };
+      }
+
       // Start a fresh match but preserve tournamentState
       const deck = getShuffledDeck();
       const emptyBoard = Object.fromEntries(config.selectedRoleIds.map((id) => [id, null]));
       const deckCopy = [...deck];
       
-      // Preserve id, name, crestId and colorIndex from the participants
+      // Preserve authoritative seat order, identity, and host attribution across all 3 tournament matches
       const participants: Participant[] = draft.participants.map((p) => ({
         id: p.id,
+        seatIndex: p.seatIndex,
         name: p.name,
         crestId: p.crestId,
         colorIndex: p.colorIndex,
+        userId: p.userId ?? null,
+        participantKind: p.participantKind ?? "local_guest",
         board: { ...emptyBoard },
         currentPick: deckCopy.pop()!,
         placedThisRound: false,
       }));
 
       const newDraft: DraftState = {
+        clientSubmissionId,
+        scoringVersion: draft.tournamentState.scoringVersion,
+        hostUserId: draft.tournamentState.hostUserId,
+        hostSeatIndex: draft.tournamentState.hostSeatIndex,
         roleIds: config.selectedRoleIds,
         round: 1,
         maxRounds: config.selectedRoleIds.length,
@@ -247,9 +337,9 @@ function reducer(state: StoreState, action: Action): StoreState {
         mode: "tournament",
         result: null,
         tournamentState: {
-           ...draft.tournamentState,
-           currentMatchIndex: draft.tournamentState.currentMatchIndex + 1,
-        }
+          ...draft.tournamentState,
+          currentMatchIndex: draft.tournamentState.currentMatchIndex + 1,
+        },
       };
       
       return { ...state, draft: newDraft, error: null };
@@ -278,14 +368,18 @@ interface DraftContextValue {
 const DraftContext = createContext<DraftContextValue | null>(null);
 
 export function DraftProvider({ children }: { children: React.ReactNode }) {
-  const [storeState, dispatch] = useReducer(reducer, {
-    config: null,
-    draft: null,
-    error: null,
-  });
+  const [storeState, dispatch] = useReducer(draftReducer, initialStoreState);
 
   const startMatch = useCallback((config: SetupConfig) => {
-    dispatch({ type: "START_MATCH", config });
+    const clientSubmissionId = generateSubmissionUuid();
+    const tournamentSubmissionId =
+      config.mode === "tournament" ? generateSubmissionUuid() : null;
+    dispatch({
+      type: "START_MATCH",
+      config,
+      clientSubmissionId,
+      tournamentSubmissionId,
+    });
   }, []);
 
   const placePlayer = useCallback((roleId: string) => {
@@ -301,7 +395,8 @@ export function DraftProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const nextTournamentMatch = useCallback(() => {
-    dispatch({ type: "NEXT_MATCH_IN_TOURNAMENT" });
+    const clientSubmissionId = generateSubmissionUuid();
+    dispatch({ type: "NEXT_MATCH_IN_TOURNAMENT", clientSubmissionId });
   }, []);
 
   const clearError = useCallback(() => {

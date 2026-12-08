@@ -53,11 +53,16 @@ export interface ManagerProfile {
   crestId: string;
 }
 
+export type ParticipantKind = "registered_host" | "local_guest";
+
 export interface Participant {
   id: string;
+  seatIndex: number;
   name: string;
   crestId: string;
   colorIndex?: number | undefined;
+  userId?: string | null | undefined;
+  participantKind?: ParticipantKind | undefined;
   /** Maps role id → assigned Player (null = not yet filled) */
   board: Record<string, Player | null>;
   /** The player dealt to this participant this round */
@@ -88,6 +93,7 @@ export interface ParticipantScore {
 export interface MatchResult {
   scores: ParticipantScore[];
   winner: ParticipantScore;
+  scoringVersion: string;
 }
 
 export interface TournamentResult {
@@ -101,9 +107,22 @@ export interface TournamentState {
   results: MatchResult[];
   isComplete: boolean;
   cumulativeScores: ParticipantScore[];
+  /** Stable client-generated UUID for the 3-match tournament series */
+  tournamentSubmissionId: string;
+  scoringVersion: string;
+  hostUserId: string | null;
+  hostSeatIndex: number | null;
 }
 
 export interface DraftState {
+  /** Stable client-generated UUID for this match submission (idempotency key) */
+  clientSubmissionId: string;
+  /** Canonical scoring algorithm version */
+  scoringVersion: string;
+  /** Authenticated host user ID (null for guest matches) */
+  hostUserId: string | null;
+  /** Authoritative 0-based seat index of the signed-in host (null for guest matches) */
+  hostSeatIndex: number | null;
   /** Ordered list of selected role ids for this match */
   roleIds: string[];
   /** Current round (1-indexed) */
@@ -130,4 +149,6 @@ export interface SetupConfig {
   managerColors?: number[] | undefined;
   managers?: ManagerProfile[] | undefined;
   selectedRoleIds: string[];
+  hostUserId?: string | null | undefined;
+  hostSeatIndex?: number | null | undefined;
 }

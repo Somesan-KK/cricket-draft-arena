@@ -66,8 +66,7 @@ function GameHub() {
       />
 
       {/* Main Fluid Single-Screen Body: Full-width Hero (~62%) + Bottom Row (~35%) */}
-      <main className="fluid-page-container flex flex-1 min-h-0 flex-col py-3 sm:py-4 gap-3 sm:gap-4 justify-between">
-
+      <main className="fluid-page-container flex flex-1 min-h-0 flex-col py-3 pb-20 sm:py-4 md:pb-4 gap-3 sm:gap-4 justify-between">
         {/* ========================================================
             HERO BLOCK (~62% height): Indoor Tactical Pavilion Drafting Room
             Simulating an exclusive heritage cricket war-room / drafting desk
@@ -123,7 +122,6 @@ function GameHub() {
 
             {/* Content Container: Strategy Title, Meta, Chips, CTA on left; artwork open on right */}
             <div className="relative z-10 flex flex-col justify-between h-full max-w-xl py-1 min-h-0">
-
               {/* Prestige Championship Badge */}
               <div className="inline-flex items-center gap-2 self-start rounded-full border border-accent-gold/40 bg-accent-gold/10 px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-accent-gold shadow-sm backdrop-blur-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent-gold animate-pulse" />
@@ -136,7 +134,8 @@ function GameHub() {
                   Draft XI
                 </h2>
                 <p className="mt-2.5 text-xs sm:text-sm text-on-block/85 font-sans leading-relaxed">
-                  Formulate an elite international cricket squad through turn-based position mastery, role synergy, and high-stakes tactical calculations.
+                  Formulate an elite international cricket squad through turn-based position
+                  mastery, role synergy, and high-stakes tactical calculations.
                 </p>
               </div>
 
@@ -241,7 +240,6 @@ function GameHub() {
             );
           })}
         </section>
-
       </main>
     </div>
   );

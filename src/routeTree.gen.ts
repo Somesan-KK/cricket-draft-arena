@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as HubRouteImport } from './routes/hub'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -20,6 +22,9 @@ import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as DraftXiGameRouteImport } from './routes/draft-xi/game'
 import { Route as DraftXiResultsRouteImport } from './routes/draft-xi/results'
 import { Route as DraftXiSetupRouteImport } from './routes/draft-xi/setup'
+import { Route as MatchHistoryIndexRouteImport } from './routes/match-history/index'
+import { Route as MatchHistoryMatchMatchIdRouteImport } from './routes/match-history/match.$matchId'
+import { Route as MatchHistoryTournamentTournamentIdRouteImport } from './routes/match-history/tournament.$tournamentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -31,6 +36,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HubRoute = HubRouteImport.update({
   id: '/hub',
   path: '/hub',
@@ -39,6 +49,11 @@ const HubRoute = HubRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -76,12 +91,31 @@ const DraftXiSetupRoute = DraftXiSetupRouteImport.update({
   path: '/draft-xi/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MatchHistoryIndexRoute = MatchHistoryIndexRouteImport.update({
+  id: '/match-history/',
+  path: '/match-history/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MatchHistoryMatchMatchIdRoute =
+  MatchHistoryMatchMatchIdRouteImport.update({
+    id: '/match-history/match/$matchId',
+    path: '/match-history/match/$matchId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MatchHistoryTournamentTournamentIdRoute =
+  MatchHistoryTournamentTournamentIdRouteImport.update({
+    id: '/match-history/tournament/$tournamentId',
+    path: '/match-history/tournament/$tournamentId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/friends': typeof FriendsRoute
   '/hub': typeof HubRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
@@ -89,12 +123,17 @@ export interface FileRoutesByFullPath {
   '/draft-xi/game': typeof DraftXiGameRoute
   '/draft-xi/results': typeof DraftXiResultsRoute
   '/draft-xi/setup': typeof DraftXiSetupRoute
+  '/match-history/': typeof MatchHistoryIndexRoute
+  '/match-history/match/$matchId': typeof MatchHistoryMatchMatchIdRoute
+  '/match-history/tournament/$tournamentId': typeof MatchHistoryTournamentTournamentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/friends': typeof FriendsRoute
   '/hub': typeof HubRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
@@ -102,13 +141,18 @@ export interface FileRoutesByTo {
   '/draft-xi/game': typeof DraftXiGameRoute
   '/draft-xi/results': typeof DraftXiResultsRoute
   '/draft-xi/setup': typeof DraftXiSetupRoute
+  '/match-history': typeof MatchHistoryIndexRoute
+  '/match-history/match/$matchId': typeof MatchHistoryMatchMatchIdRoute
+  '/match-history/tournament/$tournamentId': typeof MatchHistoryTournamentTournamentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/friends': typeof FriendsRoute
   '/hub': typeof HubRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
@@ -116,14 +160,19 @@ export interface FileRoutesById {
   '/draft-xi/game': typeof DraftXiGameRoute
   '/draft-xi/results': typeof DraftXiResultsRoute
   '/draft-xi/setup': typeof DraftXiSetupRoute
+  '/match-history/': typeof MatchHistoryIndexRoute
+  '/match-history/match/$matchId': typeof MatchHistoryMatchMatchIdRoute
+  '/match-history/tournament/$tournamentId': typeof MatchHistoryTournamentTournamentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/forgot-password'
+    | '/friends'
     | '/hub'
     | '/login'
+    | '/notifications'
     | '/profile'
     | '/reset-password'
     | '/signup'
@@ -131,12 +180,17 @@ export interface FileRouteTypes {
     | '/draft-xi/game'
     | '/draft-xi/results'
     | '/draft-xi/setup'
+    | '/match-history/'
+    | '/match-history/match/$matchId'
+    | '/match-history/tournament/$tournamentId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/forgot-password'
+    | '/friends'
     | '/hub'
     | '/login'
+    | '/notifications'
     | '/profile'
     | '/reset-password'
     | '/signup'
@@ -144,12 +198,17 @@ export interface FileRouteTypes {
     | '/draft-xi/game'
     | '/draft-xi/results'
     | '/draft-xi/setup'
+    | '/match-history'
+    | '/match-history/match/$matchId'
+    | '/match-history/tournament/$tournamentId'
   id:
     | '__root__'
     | '/'
     | '/forgot-password'
+    | '/friends'
     | '/hub'
     | '/login'
+    | '/notifications'
     | '/profile'
     | '/reset-password'
     | '/signup'
@@ -157,13 +216,18 @@ export interface FileRouteTypes {
     | '/draft-xi/game'
     | '/draft-xi/results'
     | '/draft-xi/setup'
+    | '/match-history/'
+    | '/match-history/match/$matchId'
+    | '/match-history/tournament/$tournamentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  FriendsRoute: typeof FriendsRoute
   HubRoute: typeof HubRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
@@ -171,6 +235,9 @@ export interface RootRouteChildren {
   DraftXiGameRoute: typeof DraftXiGameRoute
   DraftXiResultsRoute: typeof DraftXiResultsRoute
   DraftXiSetupRoute: typeof DraftXiSetupRoute
+  MatchHistoryIndexRoute: typeof MatchHistoryIndexRoute
+  MatchHistoryMatchMatchIdRoute: typeof MatchHistoryMatchMatchIdRoute
+  MatchHistoryTournamentTournamentIdRoute: typeof MatchHistoryTournamentTournamentIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -189,6 +256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hub': {
       id: '/hub'
       path: '/hub'
@@ -201,6 +275,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -252,14 +333,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DraftXiSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/match-history/': {
+      id: '/match-history/'
+      path: '/match-history'
+      fullPath: '/match-history/'
+      preLoaderRoute: typeof MatchHistoryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/match-history/match/$matchId': {
+      id: '/match-history/match/$matchId'
+      path: '/match-history/match/$matchId'
+      fullPath: '/match-history/match/$matchId'
+      preLoaderRoute: typeof MatchHistoryMatchMatchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/match-history/tournament/$tournamentId': {
+      id: '/match-history/tournament/$tournamentId'
+      path: '/match-history/tournament/$tournamentId'
+      fullPath: '/match-history/tournament/$tournamentId'
+      preLoaderRoute: typeof MatchHistoryTournamentTournamentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  FriendsRoute: FriendsRoute,
   HubRoute: HubRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
@@ -267,6 +371,10 @@ const rootRouteChildren: RootRouteChildren = {
   DraftXiGameRoute: DraftXiGameRoute,
   DraftXiResultsRoute: DraftXiResultsRoute,
   DraftXiSetupRoute: DraftXiSetupRoute,
+  MatchHistoryIndexRoute: MatchHistoryIndexRoute,
+  MatchHistoryMatchMatchIdRoute: MatchHistoryMatchMatchIdRoute,
+  MatchHistoryTournamentTournamentIdRoute:
+    MatchHistoryTournamentTournamentIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
