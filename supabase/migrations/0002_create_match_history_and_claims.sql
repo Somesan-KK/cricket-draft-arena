@@ -16,7 +16,7 @@ create table if not exists public.tournaments (
   role_ids text[] not null,
   participant_count smallint not null,
   status text not null default 'in_progress',
-  champion_seat_index smallint,npm
+  champion_seat_index smallint,
   created_at timestamptz not null default now(),
   completed_at timestamptz,
   constraint tournaments_participant_count_range check (participant_count between 2 and 8),
